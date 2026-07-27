@@ -160,6 +160,84 @@
 
         .slide-counter { position: absolute; bottom: 20px; font-size: 1.2rem; color: #aaa; font-weight: 600; }
 
+        /* Responsive Mobile Design (Vertical / Portrait Screens) */
+        @media (max-width: 768px) {
+            body { overflow: hidden; }
+            .toolbar { padding: 8px 12px; }
+            .logo { font-size: 1.1rem; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .nav-links { gap: 8px; font-size: 0.9rem; }
+            .nav-links button, .nav-links select { padding: 5px 8px; font-size: 0.85rem; }
+            
+            .slides-container { top: 55px; }
+            .slide {
+                padding: 10px 12px 75px 12px;
+                height: calc(100vh - 55px);
+                justify-content: flex-start;
+                padding-top: 25px;
+            }
+            .card {
+                padding: 25px 16px 45px 16px;
+                border-radius: 20px;
+                max-height: 100%;
+                overflow-y: auto;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            }
+            
+            .title { font-size: 2.3rem; margin-bottom: 10px; }
+            .subtitle { font-size: 1.3rem; margin-bottom: 25px; }
+            
+            .word { font-size: 3rem; margin-bottom: 8px; }
+            .ipa { font-size: 1.5rem; margin-bottom: 15px; }
+            .meaning { font-size: 1.7rem; margin-bottom: 20px; }
+            
+            .vocab-img {
+                width: 180px; height: 180px; font-size: 4.5rem; margin-bottom: 20px;
+            }
+            
+            .play-btn { width: 55px; height: 55px; font-size: 1.4rem; margin-left: 10px; flex-shrink: 0; }
+            
+            .question { font-size: 1.7rem !important; margin-bottom: 15px; }
+            .hint-box { padding: 15px; font-size: 1.1rem; margin-bottom: 15px; }
+            .sample-answer { padding: 15px; font-size: 1.3rem; }
+            
+            .sentence { font-size: 1.4rem; line-height: 1.8; }
+            .blank-input { font-size: 1.4rem; min-width: 50px; padding: 2px 5px; margin: 0 2px; }
+            
+            .listen-box { padding: 20px 12px; margin-bottom: 15px; }
+            .options { gap: 10px; margin-top: 15px; }
+            .option { padding: 12px 15px; font-size: 1.15rem; }
+            
+            .action-btns { gap: 8px; margin-top: 15px; }
+            .action-btn { padding: 10px 16px; font-size: 0.95rem; }
+            
+            /* Ergonomic Bottom Navigation Bar for Vertical Mode */
+            .nav-btn {
+                width: 48px; height: 48px; font-size: 1.3rem;
+                top: auto; bottom: 12px; transform: none;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+                background: var(--primary-color); color: var(--white);
+            }
+            .nav-btn:hover { transform: scale(1.05); background: #1a4a38; }
+            .prev-btn { left: 15px; }
+            .next-btn { right: 15px; }
+            
+            .slide-counter {
+                bottom: 26px; font-size: 1.1rem; color: #777; font-weight: 600;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .word { font-size: 2.5rem; }
+            .title { font-size: 2rem; }
+            .vocab-img { width: 160px; height: 160px; font-size: 4rem; }
+            .question { font-size: 1.5rem !important; }
+            .sentence { font-size: 1.25rem; }
+            .blank-input { font-size: 1.25rem; }
+            .card { padding: 20px 12px 40px 12px; }
+            .prev-btn { left: 10px; }
+            .next-btn { right: 10px; }
+        }
+
         /* Print CSS Fixes */
         @media print {
             body { overflow: visible !important; background: #fff !important; }
@@ -586,6 +664,30 @@ const lessonData = {
             if (e.key === 'ArrowRight' && !isLightboxActive) nextSlide();
             if (e.key === 'ArrowLeft' && !isLightboxActive) prevSlide();
         });
+
+        // Touch Swipe Navigation for Mobile Devices
+        let touchStartX = 0;
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, {passive: true});
+        
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            
+            const isLightboxActive = document.getElementById('lightboxOverlay').classList.contains('active');
+            if (!isLightboxActive && Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+                if (deltaX < 0) {
+                    nextSlide(); // Swipe left -> next slide
+                } else {
+                    prevSlide(); // Swipe right -> previous slide
+                }
+            }
+        }, {passive: true});
 
         document.getElementById('settingsBtn').addEventListener('click', () => {
             settingsPanel.classList.toggle('active');
